@@ -12,7 +12,7 @@ from typing import Literal
 from deepagents import create_deep_agent
 from dotenv import find_dotenv, load_dotenv
 from langchain.chat_models import init_chat_model
-from langchain.tools import tools
+from langchain.tools import tool
 from tavily import TavilyClient
 
 # 读取项目根目录中的 .env, 事例依赖LLM 和 TAVILY_API_KEY
