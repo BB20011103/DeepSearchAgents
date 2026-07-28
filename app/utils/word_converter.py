@@ -54,7 +54,7 @@ def convert_md_to_pdf(md_abs_path: Path, pdf_abs_path: Path) -> str:
     try:
         with open(md_abs_path, "r", encoding="utf-8") as f:
             md_content = f.read()
-        
+
         pdf_abs_path.parent.mkdir(parents=True, exist_ok=True)
         _register_fonts()
 
@@ -65,19 +65,19 @@ def convert_md_to_pdf(md_abs_path: Path, pdf_abs_path: Path) -> str:
             rightMargin=2 * cm,
             topMargin=2 * cm,
             bottomMargin=2 * cm,
-            title=md_abs_path.item,
+            title=md_abs_path.stem,
         )
         styles = _build_styles()
         story = _markdown_to_story(md_content, styles)
         doc.build(story)
 
         if pdf_abs_path.exists():
-            return f"成功转换：{pdf_abs_path}"
-        return f"转换完成但未生成文件：{pdf_abs_path}"
-    
+            return f"成功转换: {pdf_abs_path}"
+        return f"转换完成但未生成文件: {pdf_abs_path}"
+
     except Exception as e:
         logging.error(f"Markdown 转 PDF 失败: {e}", exc_info=True)
-        return f"转换失败：{str(e)}"
+        return f"转换失败: {str(e)}"
 
 
 def _register_fonts() -> None:
@@ -98,36 +98,36 @@ def _build_styles() -> dict[str, ParagraphStyle]:
     code_font = "Courier"
 
     return {
-        "body": ParagraphStyle{
+        "body": ParagraphStyle(
             "Body",
             fontName=base_font,
             fontSize=11,
             leading=17,
             spaceAfter=8,
-        },
-        "h1": ParagraphStyle{
+        ),
+        "h1": ParagraphStyle(
             "Heading1",
             fontName=base_font,
             fontSize=22,
             leading=28,
             spaceAfter=14,
-        },
-        "h2": ParagraphStyle{
+        ),
+        "h2": ParagraphStyle(
             "Heading2",
             fontName=base_font,
             fontSize=17,
             leading=23,
             spaceBefore=8,
             spaceAfter=10,
-        },
-        "h3": ParagraphStyle{
+        ),
+        "h3": ParagraphStyle(
             "Heading3",
             fontName=base_font,
             fontSize=14,
             leading=20,
             spaceBefore=6,
             spaceAfter=8,
-        },
+        ),
         "code": ParagraphStyle(
             "Code",
             fontName=code_font,
@@ -168,7 +168,7 @@ def _markdown_to_story(
             story.append(Spacer(1, 6))
             index += 1
             continue
-        
+
         if stripped.startswith("```"):
             flush_paragraph()
             code_lines = []
@@ -199,7 +199,7 @@ def _markdown_to_story(
         bullet = _parse_bullet(stripped)
         if bullet:
             flush_paragraph()
-            story.append(Paragraph(f"· {_format_inline(bullet)}", styles["body"]))
+            story.append(Paragraph(f"• {_format_inline(bullet)}", styles["body"]))
             index += 1
             continue
 
@@ -210,7 +210,7 @@ def _markdown_to_story(
     return story
 
 
-def _parse_heading(line: str) -> tuple(int, str) | None:
+def _parse_heading(line: str) -> tuple[int, str] | None:
     """
     解析 Markdown 标题
     """
@@ -218,3 +218,82 @@ def _parse_heading(line: str) -> tuple(int, str) | None:
     if not match:
         return None
     return len(match.group(1)), match.group(2)
+
+
+def _parse_bullet(line: str) -> str | None:
+    """
+    解析无序列表项
+    """
+    match = re.match(r"^[-*]\s+(.+)$", line)
+    if not match:
+        return None
+    return match.group(1)
+
+
+def _is_table_start(lines: list[str], index: int) -> bool:
+    """
+    判断当前位置是否是 Markdown 表格起点
+    """
+    if index + 1 >= len(lines):
+        return False
+    current = lines[index].strip()
+    separator = lines[index + 1].strip()
+    return "|" in current and bool(
+        re.match(r"^\|?\s*:?-{3,}:?\s*(\|\s*:?-{3,}:?\s*)+\|?$", separator)
+    )
+
+
+def _collect_table(lines: list[str], index: int) -> tuple[list[list[str]], int]:
+    """
+    收集连续 Markdown 表格行
+    """
+    rows = [_split_table_row(lines[index])]
+    index += 2
+    while index < len(lines) and "|" in lines[index]:
+        rows.append(_split_table_row(lines[index]))
+        index += 1
+    return rows, index
+
+
+def _split_table_row(line: str) -> list[str]:
+    """
+    拆分 Markdown 表格行
+    """
+    return [cell.strip() for cell in line.strip().strip("|").split("|")]
+
+
+def _build_table(rows: list[list[str]], styles: dict[str, ParagraphStyle]):
+    """
+    构建 PDF 表格
+    """
+    column_count = max(len(row) for row in rows)
+    normalized_rows = [row + [""] * (column_count - len(row)) for row in rows]
+    data = [
+        [Paragraph(_format_inline(cell), styles["body"]) for cell in row]
+        for row in normalized_rows
+    ]
+    table = Table(data, repeatRows=1)
+    table.setStyle(
+        TableStyle(
+            [
+                ("BACKGROUND", (0, 0), (-1, 0), colors.lightgrey),
+                ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
+                ("VALIGN", (0, 0), (-1, -1), "TOP"),
+                ("LEFTPADDING", (0, 0), (-1, -1), 6),
+                ("RIGHTPADDING", (0, 0), (-1, -1), 6),
+                ("TOPPADDING", (0, 0), (-1, -1), 5),
+                ("BOTTOMPADDING", (0, 0), (-1, -1), 5),
+            ]
+        )
+    )
+    return table
+
+
+def _format_inline(text: str) -> str:
+    """
+    处理基础行内 Markdown 标记
+    """
+    escaped = html.escape(text)
+    escaped = re.sub(r"\*\*(.+?)\*\*", r"<b>\1</b>", escaped)
+    escaped = re.sub(r"`(.+?)`", r'<font name="Courier">\1</font>', escaped)
+    return escaped
