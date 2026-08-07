@@ -103,9 +103,9 @@ def create_ask_delete(chat_name, question) -> str:
             if answer:
                 # 部分流式片段会返回“截至当前的完整答案”，部分会返回增量内容
                 # 这里兼容两种情况，尽量避免重复拼接
-                if answer.startwith(result):
+                if answer.startswith(result):
                     result = answer
-                elif not result.startwith(answer):
+                elif not result.startswith(answer):
                     result += answer
         
         # 临时会话只用于本次工具调用，查询结束后删除，避免 RAGFlow 页面堆积无用会话
@@ -115,14 +115,14 @@ def create_ask_delete(chat_name, question) -> str:
         return f"提问失败，错误原因：{str(e)}"
 
 
-# if __name__ == "__main__":
-#     # 本地调试入口：直接运行本文件验证 RAGFlow API Key、服务地址和助手名称是否可用
-#     # print(get_assistant_list.invoke({}))
-#     print(
-#         create_ask_delete.invoke(
-#             {
-#                 "chat_name": "电商行业助手",
-#                 "question": "如果我是一个电商平台运营负责人，应该怎样制定 2026 年 AI 应用路线图？",
-#             }
-#         )
-#     )
+if __name__ == "__main__":
+    # 本地调试入口：直接运行本文件验证 RAGFlow API Key、服务地址和助手名称是否可用
+    # print(get_assistant_list.invoke({}))
+    print(
+        create_ask_delete.invoke(
+            {
+                "chat_name": "电商行业助手",
+                "question": "如果我是一个电商平台运营负责人，应该怎样制定 2026 年 AI 应用路线图？",
+            }
+        )
+    )

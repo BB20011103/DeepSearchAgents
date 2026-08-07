@@ -17,7 +17,7 @@ api_key, base_url = _load_ragflow_env()
 ragflow_client = RAGFlow(api_key=api_key, base_url=base_url)
 
 
-def create_knowledge_base(knowlege_base_name, description):
+def create_knowledge_base(knowledge_base_name, description):
     """
     通过代码创建 RAGFlow 知识库
 
