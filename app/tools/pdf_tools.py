@@ -22,7 +22,7 @@ from app.utils.word_converter import convert_md_to_pdf as convert_md_to_pdf_via_
 
 
 @tool
-def conver_md_to_pdf(
+def convert_md_to_pdf(
     md_filename: Annotated[str,"要转换的Markdown文档路径（包含.md后缀）"],
     pdf_filename: Annotated[
         Optional[str], "输出的PDF文件路径（可选，默认与源文件同名）"
@@ -97,4 +97,4 @@ if __name__ == "__main__":
         encoding="utf-8",
     )
 
-    print(conver_md_to_pdf({"md_filename": "sub_dir/金融电商行业分析报告.md"}))
+    print(convert_md_to_pdf({"md_filename": "sub_dir/金融电商行业分析报告.md"}))

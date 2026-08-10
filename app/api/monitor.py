@@ -173,7 +173,7 @@ class ConnectionManager:
 
     async def send_personal_message(self, message: str, websocket: WebSocket) -> None:
         """向指定 WebSocket 发送纯文本消息"""
-        await websocket.sent_text(message)
+        await websocket.send_text(message)
 
     async def send_to_thread(self, message: dict[str, Any], thread_id: str) -> None:
         """向指定 thread_id 对应的前端连接发送 JSON 消息"""
