@@ -27,7 +27,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 from pydantic import BaseModel
 
-from app.agent.main_agent import run_deep_agent
+from app.agent.main_agent import close_main_agent, run_deep_agent
 from app.api.monitor import manager
 
 @asynccontextmanager
@@ -36,12 +36,18 @@ async def lifespan(_app: FastAPI):
     服务生命周期入口。
 
     启动时绑定当前事件循环到 WebSocket 管理器，确保后台 Agent 任务可以把
-    monitor 事件投递回 FastAPI 所在的 loop。
+    monitor 事件投递回 FastAPI 所在的 loop。关闭时释放持久化 checkpointer 的
+    SQLite 连接，避免连接后台线程残留、WAL 未 checkpoint。
     """
     loop = asyncio.get_running_loop()
     manager.set_loop(loop)
     print(f"[Server] WebSocket Manager bound to loop: {id(loop)}")
-    yield
+    try:
+        yield
+    finally:
+        # 收尾：优雅关闭 aiosqlite 连接（幂等，未构建过主智能体时无副作用）
+        await close_main_agent()
+        print("[Server] Checkpointer connection closed")
 
 
 # 当前文件位于 app/api/server.py，运行时目录统一收敛到 app 目录

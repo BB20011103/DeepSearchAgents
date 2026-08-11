@@ -68,6 +68,9 @@ def create_ask_delete(chat_name, question) -> str:
         args={"chat_name": chat_name, "question": question},
     )
 
+    # session/use_chat 提前声明，保证无论正常返回、异常还是被取消，finally 都能安全清理
+    session = None
+    use_chat = None
     try:
         # 先按名称找到 Chat 对象；真正提问时还需要在 Chat 下创建 Session
         chats = ragflow_client.list_chats(name=chat_name)
@@ -107,12 +110,18 @@ def create_ask_delete(chat_name, question) -> str:
                     result = answer
                 elif not result.startswith(answer):
                     result += answer
-        
-        # 临时会话只用于本次工具调用，查询结束后删除，避免 RAGFlow 页面堆积无用会话
-        use_chat.delete_sessions(ids=[session.id])
+
         return result
     except Exception as e:
         return f"提问失败，错误原因：{str(e)}"
+    finally:
+        # 无论提问成功、抛异常还是任务被取消(CancelledError)，都要删除临时会话，
+        # 避免在 RAGFlow 侧堆积无用会话造成资源泄漏。清理本身失败不应掩盖主流程结果。
+        if session is not None and use_chat is not None:
+            try:
+                use_chat.delete_sessions(ids=[session.id])
+            except Exception as cleanup_err:
+                print(f"[RAGFlow] 临时会话清理失败(可忽略)：{cleanup_err}")
 
 
 if __name__ == "__main__":
