@@ -60,7 +60,7 @@ class ToolMonitor:
         if self.websocket_manager:
             try:
                 thread_id = get_thread_context()
-                manager_loop = self.websocket_manager.manager_loop
+                manager_loop = self.websocket_manager.loop
 
                 if manager_loop and thread_id:
                     self._send_to_websocket(payload, thread_id, manager_loop)
@@ -148,6 +148,11 @@ class ConnectionManager:
 
     def __init__(self) -> None:
         self.active_connections: dict[str, WebSocket] = {}
+        # 缓存 WebSocket 连接建立前到达的事件，connect() 时一次性补发，避免竞态丢消息
+        self.pending_messages: dict[str, list[dict[str, Any]]] = {}
+        # 记录每个 thread_id 已经成功发送过的全部事件；前端（如 StrictMode 下）
+        # 断开重连时可以整体重放，避免早期事件（如 session_created）只被旧连接收到过一次
+        self.sent_history: dict[str, list[dict[str, Any]]] = {}
         # WebSocket 发送必须回到创建连接的事件循环，因此启动时需要显式绑定 loop
         self.loop: Optional[asyncio.AbstractEventLoop] = None
 
@@ -163,6 +168,12 @@ class ConnectionManager:
         self.active_connections[thread_id] = websocket
         print(f"Client Connected: {thread_id}")
 
+        # 补发该 thread_id 历史上所有事件（不仅是"未发出"的），
+        # 覆盖 StrictMode 等场景下前端断开重连、错过早期事件的情况
+        backlog = self.sent_history.get(thread_id, []) + self.pending_messages.pop(thread_id, [])
+        for message in backlog:
+            await websocket.send_json(message)
+
     def disconnect(self, websocket: WebSocket, thread_id: str) -> None:
         """移除已经断开的 WebSocket 连接"""
         if self.active_connections.get(thread_id) is websocket:
@@ -177,9 +188,17 @@ class ConnectionManager:
 
     async def send_to_thread(self, message: dict[str, Any], thread_id: str) -> None:
         """向指定 thread_id 对应的前端连接发送 JSON 消息"""
+        # 无论是否发送成功，都记录到历史里；重连时据此整体重放，
+        # 避免"事件只发给了先建立又被丢弃的旧连接"这种情况下前端永久错过该事件
+        self.sent_history.setdefault(thread_id, []).append(message)
+
         if thread_id in self.active_connections:
             websocket = self.active_connections[thread_id]
             await websocket.send_json(message)
+        else:
+            # Agent 任务启动几乎与 HTTP 响应同时发生，WebSocket 可能还没建立连接；
+            # 此时缓存事件，等待 connect() 时补发，避免最早的几条事件被静默丢弃
+            self.pending_messages.setdefault(thread_id, []).append(message)
 
 
 manager = ConnectionManager()

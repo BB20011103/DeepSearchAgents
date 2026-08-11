@@ -1,0 +1,135 @@
+.task-input {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 10px 12px;
+  box-shadow: var(--shadow-sm);
+}
+
+.task-input__files {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 0 4px 8px;
+}
+
+.task-input__chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+  border: 1px solid var(--accent-border);
+  border-radius: 999px;
+  padding: 4px 8px 4px 10px;
+  font-size: 12px;
+  max-width: 220px;
+}
+
+.task-input__chip span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.task-input__chip button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: none;
+  color: inherit;
+  cursor: pointer;
+  padding: 2px;
+  border-radius: 50%;
+  opacity: 0.75;
+}
+
+.task-input__chip button:hover {
+  opacity: 1;
+  background: rgba(0, 0, 0, 0.15);
+}
+
+.task-input__row {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.task-input__textarea {
+  flex: 1;
+  resize: none;
+  background: transparent;
+  border: none;
+  outline: none;
+  color: var(--text);
+  font-size: 14px;
+  line-height: 1.5;
+  max-height: 160px;
+  min-height: 24px;
+  padding: 8px 4px;
+}
+
+.task-input__textarea::placeholder {
+  color: var(--text-faint);
+}
+
+.task-input__textarea:disabled {
+  opacity: 0.5;
+}
+
+.task-input__icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  border: 1px solid transparent;
+  color: var(--text-dim);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.task-input__icon-btn:hover:not(:disabled) {
+  background: var(--bg-hover);
+  color: var(--text);
+}
+
+.task-input__icon-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.task-input__send {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: var(--radius-sm);
+  background: var(--accent);
+  border: none;
+  color: #fff;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background 0.15s ease;
+}
+
+.task-input__send:hover:not(:disabled) {
+  background: var(--accent-strong);
+}
+
+.task-input__send:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.task-input__send--stop {
+  background: var(--danger);
+}
+
+.task-input__send--stop:hover {
+  background: #ff6b71;
+}

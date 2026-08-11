@@ -1,0 +1,64 @@
+.capabilities {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  width: 100%;
+  max-width: 620px;
+  margin-top: 28px;
+}
+
+.capability-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 18px 12px;
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  cursor: pointer;
+  font-family: inherit;
+  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.capability-card:hover {
+  transform: translateY(-3px);
+  border-color: var(--accent-border);
+  box-shadow: 0 0 0 1px rgba(124, 92, 255, 0.12), 0 10px 24px rgba(0, 0, 0, 0.28);
+}
+
+.capability-card--active {
+  border-color: var(--capability-color);
+  box-shadow: 0 0 0 1px var(--capability-color-soft), 0 0 20px var(--capability-color-soft);
+}
+
+.capability-card__icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: var(--capability-color-soft);
+  color: var(--capability-color);
+  filter: drop-shadow(0 0 8px var(--capability-color-soft));
+}
+
+.capability-card__title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.capability-card__desc {
+  font-size: 11px;
+  color: var(--text-faint);
+  text-align: center;
+  line-height: 1.5;
+}
+
+@media (max-width: 600px) {
+  .capabilities {
+    grid-template-columns: 1fr;
+  }
+}

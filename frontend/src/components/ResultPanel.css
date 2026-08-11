@@ -1,0 +1,120 @@
+.result-panel {
+  background: var(--bg-panel-alt);
+  border-radius: var(--radius-lg);
+  padding: 20px 24px;
+  box-shadow: var(--shadow-sm);
+  position: relative;
+  overflow: hidden;
+}
+
+.result-panel::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--success-soft);
+  box-shadow: 0 0 20px rgba(62, 207, 142, 0.15);
+  pointer-events: none;
+}
+
+.result-panel__header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+  color: var(--success);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.result-panel__markdown {
+  color: var(--text);
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.result-panel__markdown h1,
+.result-panel__markdown h2,
+.result-panel__markdown h3 {
+  color: var(--text);
+  margin-top: 1.2em;
+  margin-bottom: 0.5em;
+}
+
+.result-panel__markdown h1 { font-size: 1.5em; }
+.result-panel__markdown h2 { font-size: 1.25em; }
+.result-panel__markdown h3 { font-size: 1.1em; }
+
+.result-panel__markdown p {
+  margin: 0.6em 0;
+}
+
+.result-panel__markdown a {
+  color: var(--accent-strong);
+}
+
+.result-panel__markdown code {
+  background: var(--bg-elevated);
+  border-radius: 4px;
+  padding: 2px 6px;
+  font-size: 0.9em;
+}
+
+.result-panel__markdown pre {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 12px 14px;
+  overflow-x: auto;
+}
+
+.result-panel__markdown pre code {
+  background: transparent;
+  padding: 0;
+}
+
+.result-panel__markdown ul,
+.result-panel__markdown ol {
+  padding-left: 1.4em;
+}
+
+.result-panel__markdown blockquote {
+  border-left: 3px solid var(--accent-border);
+  margin: 0.6em 0;
+  padding: 0.2em 1em;
+  color: var(--text-dim);
+  background: var(--accent-soft);
+  border-radius: 0 6px 6px 0;
+}
+
+.result-panel__markdown table {
+  border-collapse: collapse;
+  width: 100%;
+  margin: 0.6em 0;
+}
+
+.result-panel__markdown th,
+.result-panel__markdown td {
+  border: 1px solid var(--border);
+  padding: 6px 10px;
+  font-size: 0.92em;
+}
+
+.result-panel__markdown th {
+  background: var(--bg-elevated);
+}
+
+.result-panel__cursor {
+  display: inline-block;
+  width: 2px;
+  height: 1em;
+  margin-left: 2px;
+  vertical-align: middle;
+  background: var(--accent-strong);
+  box-shadow: 0 0 6px rgba(124, 92, 255, 0.7);
+  animation: cursor-blink 0.9s steps(1) infinite;
+}
+
+@keyframes cursor-blink {
+  50% { opacity: 0; }
+}
