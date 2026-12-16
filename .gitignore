@@ -1,2 +1,10 @@
 *.pyc
 app/output/
+
+.env
+.env.*
+!.env.example
+.venv/
+__pycache__/
+node_modules/
+frontend/dist/
