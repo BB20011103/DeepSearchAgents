@@ -8,9 +8,9 @@ const CAPABILITIES = [
     id: 'network',
     icon: Globe,
     title: '网络搜索',
-    desc: '实时检索公开互联网信息',
+    desc: '检索论文、研究报告与公开资料',
     color: '#7c5cff',
-    hint: '请使用网络搜索查询：',
+    hint: '请联网查找 RAG 和 Self-RAG 的原始论文，对比检索时机与证据使用方式，生成带原文链接的中文调研报告。',
   },
   {
     id: 'database',
